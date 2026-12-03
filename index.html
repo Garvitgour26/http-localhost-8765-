@@ -11,16 +11,13 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles/main.css" />
 </head>
 <body>
   <!-- First-Time Student Auth Gate (Mobile / Gmail Login) -->
   <div id="auth-gate" class="auth-gate hidden"></div>
 
-  <div id="app" class="app-shell">
+  <div id="app" class="app-shell hidden">
     <!-- Mobile Backdrop -->
     <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
 
@@ -79,7 +76,13 @@
             <span id="mini-timer-display">00:00:00</span>
           </div>
 
-          <button id="pwa-install-btn" class="btn btn-primary btn-sm hidden" title="Install Topper App">
+          <button id="theme-toggle-btn" class="icon-btn" title="Toggle Dark / Light Mode" aria-label="Toggle Dark or Light Mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
+
+          <button id="pwa-install-btn" class="btn btn-primary btn-sm" title="Install Topper App / APK Guide">
             Install App
           </button>
 

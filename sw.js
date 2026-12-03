@@ -1,4 +1,4 @@
-const CACHE_NAME = 'topper-v1';
+const CACHE_NAME = 'topper-v2';
 const CORE_ASSETS = [
   '/',
   '/index.html',
