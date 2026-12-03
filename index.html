@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#15803d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="My Study My Rules" />
-  <title>My Study My Rules | RBSE 2026–2027</title>
+  <meta name="apple-mobile-web-app-title" content="Topper" />
+  <title>Topper — My Study. My Rules.</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
@@ -17,6 +17,9 @@
   <link rel="stylesheet" href="/styles/main.css" />
 </head>
 <body>
+  <!-- First-Time Student Auth Gate (Mobile / Gmail Login) -->
+  <div id="auth-gate" class="auth-gate hidden"></div>
+
   <div id="app" class="app-shell">
     <!-- Mobile Backdrop -->
     <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
@@ -32,8 +35,8 @@
             </svg>
           </div>
           <div class="brand-text">
-            <span class="brand-title">My Study My Rules</span>
-            <span class="brand-sub">RBSE Session 2026–2027</span>
+            <span class="brand-title">Topper</span>
+            <span class="brand-sub">My Study. My Rules.</span>
           </div>
         </div>
         <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Close navigation">
@@ -48,7 +51,7 @@
       <div class="sidebar-footer">
         <div id="sync-status-pill" class="sync-pill">
           <span class="sync-dot"></span>
-          <span id="sync-status-text">Local Storage Active</span>
+          <span id="sync-status-text">Auto-Sync Active</span>
         </div>
         <div class="goal-badge">
           <span>Target Goal</span>
@@ -66,7 +69,7 @@
           </button>
           <div>
             <h1 id="page-title" class="page-title">Dashboard</h1>
-            <p id="page-subtitle" class="page-subtitle">RBSE Class 12 · English Medium</p>
+            <p id="page-subtitle" class="page-subtitle">Topper · My Study. My Rules.</p>
           </div>
         </div>
 
@@ -76,12 +79,8 @@
             <span id="mini-timer-display">00:00:00</span>
           </div>
 
-          <button id="pwa-install-btn" class="btn btn-primary btn-sm hidden" title="Install App on Device">
+          <button id="pwa-install-btn" class="btn btn-primary btn-sm hidden" title="Install Topper App">
             Install App
-          </button>
-
-          <button id="quick-backup-btn" class="btn btn-ghost btn-sm hide-sm" title="Export Backup JSON">
-            Export Backup
           </button>
 
           <div class="notification-wrap">

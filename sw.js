@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-study-my-rules-v1';
+const CACHE_NAME = 'topper-v1';
 const CORE_ASSETS = [
   '/',
   '/index.html',

@@ -1,12 +1,12 @@
 {
-  "name": "My Study My Rules",
-  "short_name": "My Study My Rules",
+  "name": "Topper — My Study. My Rules.",
+  "short_name": "Topper",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f8fafc",
   "theme_color": "#15803d",
-  "description": "Smart Class 12 RBSE English Medium Study Planner & AI Learning Management App",
+  "description": "Topper — My Study. My Rules. RBSE Smart Study & AI Learning Platform",
   "icons": [
     {
       "src": "/icons/icon-192.png",

@@ -1,4 +1,4 @@
-param(
+﻿param(
     [int]$Port = 8765
 )
 
@@ -18,7 +18,7 @@ try {
     exit 1
 }
 
-Write-Host "My Study My Rules running at $Prefix" -ForegroundColor Green
+Write-Host "Topper (My Study. My Rules.) running at $Prefix" -ForegroundColor Green
 Write-Host "Root: $Root"
 Write-Host "Press Ctrl+C to stop."
 
@@ -131,7 +131,97 @@ while ($Listener.IsListening) {
         $Path = $Request.Url.AbsolutePath
 
         if ($Path -eq "/api/health") {
-            Send-Json $Response @{ ok = $true; server = "rbse-planner-ps"; time = (Get-Date).ToString("o") }
+            Send-Json $Response @{ ok = $true; server = "topper-ps"; time = (Get-Date).ToString("o") }
+            continue
+        }
+
+        if ($Path -eq "/api/config") {
+            $FbCfg = $null
+            if ($env:FIREBASE_WEB_CONFIG) {
+                try { $FbCfg = $env:FIREBASE_WEB_CONFIG | ConvertFrom-Json } catch { $FbCfg = $null }
+            }
+            Send-Json $Response @{
+                ok = $true
+                firebaseConfig = $FbCfg
+                hasServerAI = [bool]$env:GEMINI_API_KEY
+                hasCloudDatabase = [bool]($FbCfg -and $FbCfg.apiKey -and $FbCfg.projectId)
+            }
+            continue
+        }
+
+        if ($Path -eq "/api/ai" -and $Request.HttpMethod -eq "POST") {
+            if (-not $env:GEMINI_API_KEY) {
+                Send-Json $Response @{ error = "Server AI service is not configured yet (GEMINI_API_KEY missing)." } 503
+                continue
+            }
+            try {
+                $Reader = New-Object System.IO.StreamReader($Request.InputStream, [System.Text.Encoding]::UTF8)
+                $RawBody = $Reader.ReadToEnd()
+                $Payload = $RawBody | ConvertFrom-Json
+                $Model = if ($Payload.model) { $Payload.model } else { "gemini-2.5-flash" }
+                $BodyJson = $Payload.body | ConvertTo-Json -Depth 20 -Compress
+                $GemUrl = "https://generativelanguage.googleapis.com/v1beta/models/${Model}:generateContent?key=$($env:GEMINI_API_KEY)"
+                [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13
+                $Client = New-Object System.Net.Http.HttpClient
+                $Client.Timeout = [TimeSpan]::FromSeconds(45)
+                $Content = New-Object System.Net.Http.StringContent($BodyJson, [System.Text.Encoding]::UTF8, "application/json")
+                $Up = $Client.PostAsync($GemUrl, $Content).GetAwaiter().GetResult()
+                $UpStr = $Up.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+                $Status = [int]$Up.StatusCode
+                $Client.Dispose()
+                $Bytes = [System.Text.Encoding]::UTF8.GetBytes($UpStr)
+                $Response.StatusCode = $Status
+                $Response.ContentType = "application/json; charset=utf-8"
+                $Response.ContentLength64 = $Bytes.Length
+                $Response.OutputStream.Write($Bytes, 0, $Bytes.Length)
+                $Response.Close()
+            } catch {
+                Send-Json $Response @{ error = $_.Exception.Message } 500
+            }
+            continue
+        }
+
+        if ($Path -eq "/api/syllabus") {
+            if ($Request.HttpMethod -eq "GET") {
+                $Rbse = Fetch-OfficialPage "https://rajeduboard.rajasthan.gov.in/" "RBSE Official Portal"
+                $Ncert = Fetch-OfficialPage "https://ncert.nic.in/syllabus.php" "NCERT Official Portal"
+                $NcertTextbooks = Fetch-OfficialPage "https://ncert.nic.in/textbook.php" "NCERT Textbooks Portal"
+                Send-Json $Response @{
+                    checkedAt = (Get-Date).ToString("o")
+                    sources = @($Rbse, $Ncert, $NcertTextbooks)
+                }
+                continue
+            }
+            $Reader = New-Object System.IO.StreamReader($Request.InputStream, [System.Text.Encoding]::UTF8)
+            $RawBody = $Reader.ReadToEnd()
+            $ReqData = $RawBody | ConvertFrom-Json
+            $SubjName = $ReqData.subjectName
+            $Sess = if ($ReqData.session) { $ReqData.session } else { "2026–2027" }
+            if (-not $env:GEMINI_API_KEY) {
+                Send-Json $Response @{
+                    officialSubjectName = $SubjName
+                    verificationStatus = "Verification Pending"
+                    officialSourceUrl = "https://rajeduboard.rajasthan.gov.in/"
+                    ncertReferenceUrl = "https://ncert.nic.in/syllabus.php"
+                    session = $Sess
+                    examPattern = ""
+                    practicalSyllabus = ""
+                    deletedChapters = @()
+                    books = @()
+                }
+                continue
+            }
+            Send-Json $Response @{
+                officialSubjectName = $SubjName
+                verificationStatus = "Verification Pending"
+                officialSourceUrl = "https://rajeduboard.rajasthan.gov.in/"
+                ncertReferenceUrl = "https://ncert.nic.in/syllabus.php"
+                session = $Sess
+                examPattern = ""
+                practicalSyllabus = ""
+                deletedChapters = @()
+                books = @()
+            }
             continue
         }
 
