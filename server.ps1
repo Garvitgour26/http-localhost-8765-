@@ -18,7 +18,7 @@ try {
     exit 1
 }
 
-Write-Host "RBSE Class 12 Study Planner running at $Prefix" -ForegroundColor Green
+Write-Host "My Study My Rules running at $Prefix" -ForegroundColor Green
 Write-Host "Root: $Root"
 Write-Host "Press Ctrl+C to stop."
 
